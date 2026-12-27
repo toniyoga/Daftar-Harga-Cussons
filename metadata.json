@@ -1,0 +1,6 @@
+{
+  "name": "Kalkulator & Daftar Harga Promo Produk",
+  "description": "Sistem Harga Multi-Channel (GT & Online), Promo Bulletin, Tactical, Diskon Reguler & Order by PCS",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

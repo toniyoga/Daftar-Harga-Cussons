@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator & Daftar Harga Promo Produk Multi-Channel</title>
+  <!-- SheetJS untuk Import & Export File Excel (.xlsx / .csv) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #091a32;
+      --navy-900: #0f294a;
+      --navy-800: #163a68;
+      --navy-700: #1d4ed8;
+      --navy-600: #2563eb;
+      --navy-100: #dbeafe;
+      --navy-50: #eff6ff;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+      --green-600: #16a34a;
+      --green-50: #f0fdf4;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --red-600: #dc2626;
+      --red-50: #fef2f2;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 41, 74, 0.06);
+      --shadow-md: 0 4px 12px -2px rgba(15, 41, 74, 0.1);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+      color: var(--white);
+      padding: 20px 24px 0 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .storage-pill {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tab:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .nav-tab.active {
+      color: var(--white);
+      border-bottom-color: #60a5fa;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1440px;
+      margin: 24px auto;
+      padding: 0 24px 48px 24px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--navy-800);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-900);
+    }
+
+    .btn-accent {
+      background: var(--navy-600);
+      color: var(--white);
+    }
+
+    .btn-accent:hover {
+      background: var(--navy-700);
+    }
+
+    .btn-success {
+      background: var(--green-600);
+      color: var(--white);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy-900);
+      border-color: var(--slate-300);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-50);
+      border-color: var(--navy-800);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger-outline {
+      background: var(--white);
+      color: var(--red-600);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--red-50);
+      border-color: var(--red-600);
+    }
+
+    /* Form Controls */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--slate-900);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      border-color: var(--navy-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Toggle Switch */
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      border-radius: 8px;
+      min-height: 40px;
+    }
+
+    .toggle-label-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--slate-300);
+      transition: .25s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--navy-600);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Quick preset buttons for Reguler Disc */
+    .input-with-presets {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .preset-chip {
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: var(--navy-800);
+      color: var(--white);
+      border-color: var(--navy-800);
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--navy-800);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      padding-left: 36px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-500);
+      font-size: 0.95rem;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.855rem;
+      background: var(--white);
+    }
+
+    thead th {
+      background: var(--navy-900);
+      color: var(--white);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--navy-950);
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--slate-50);
+    }
+
+    tbody tr:hover {
+      background-color: var(--navy-50);
+    }
+
+    tfoot td {
+      background: var(--navy-50);
+      font-weight: 700;
+      color: var(--navy-900);
+      padding: 12px;
+      border-top: 2px solid var(--navy-800);
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+    }
+
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .font-mono { font-variant-numeric: tabular-nums; }
+    .fw-bold { font-weight: 700; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-navy {
+      background: var(--navy-100);
+      color: var(--navy-900);
+    }
+
+    .badge-green {
+      background: var(--green-50);
+      color: var(--green-600);
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-amber {
+      background: var(--amber-50);
+      color: var(--amber-600);
+      border: 1px solid #fde68a;
+    }
+
+    .badge-gray {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+    }
+
+    .badge-strike {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .net-price-cell {
+      font-weight: 700;
+      color: var(--navy-900);
+      font-size: 0.92rem;
+    }
+
+    .dpp-price-cell {
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .best-price-pill {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.68rem;
+      background: var(--green-50);
+      color: var(--green-600);
+      border: 1px solid #86efac;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Channel Pill Selector in Mechanic Tab */
+    .channel-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .channel-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-700);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .channel-pill:hover {
+      border-color: var(--navy-600);
+      color: var(--navy-800);
+    }
+
+    .channel-pill.active {
+      background: var(--navy-800);
+      color: var(--white);
+      border-color: var(--navy-800);
+    }
+
+    .inline-input {
+      width: 78px;
+      padding: 5px 8px;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .inline-input-text {
+      width: 100%;
+      min-width: 220px;
+      padding: 5px 8px;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      font-size: 0.83rem;
+    }
+
+    /* Import / Upload Zone */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      text-align: center;
+      background: var(--slate-50);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .upload-dropzone:hover, .upload-dropzone.dragover {
+      border-color: var(--navy-600);
+      background: var(--navy-50);
+    }
+
+    textarea.paste-area {
+      width: 100%;
+      min-height: 130px;
+      padding: 10px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 26, 50, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--white);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      padding: 22px;
+    }
+
+    .modal-box.modal-lg {
+      max-width: 980px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--slate-500);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      border-left: 4px solid #60a5fa;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { border-left-color: #4ade80; }
+    .toast.error { border-left-color: #f87171; }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Print Header (Hidden on Screen) */
+    .print-only-header {
+      display: none;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 10pt;
+      }
+
+      .app-header,
+      .no-print,
+      .kpi-grid,
+      .table-toolbar,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .main-container {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #0f294a;
+      }
+
+      .print-only-header h2 {
+        color: #0f294a;
+        font-size: 14pt;
+        margin-bottom: 4px;
+      }
+
+      .print-only-header p {
+        font-size: 9pt;
+        color: #334155;
+      }
+
+      .table-responsive {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+      }
+
+      table {
+        font-size: 8.5pt;
+      }
+
+      thead th {
+        background: #0f294a !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        position: static !important;
+      }
+
+      tfoot td {
+        position: static !important;
+        background: #eff6ff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-container { padding: 0 12px 36px 12px; }
+      .app-header { padding: 16px 12px 0 12px; }
+      .brand h1 { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🏷️</div>
+          <div>
+            <h1>Kalkulator & Daftar Harga Promo Produk</h1>
+            <p>Sistem Harga Multi-Channel (GT & Online), Promo Bulletin, Tactical & Diskon Reguler</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="storage-pill"><span class="dot-online"></span> Tersimpan di Browser</span>
+          <button class="btn btn-outline-light btn-sm" onclick="resetToDefault()">↺ Reset Data Awal</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="tab-pricelist" onclick="switchTab('tab-pricelist')">
+          📊 Daftar Harga Channel
+        </button>
+        <button class="nav-tab" data-tab="tab-mechanic" onclick="switchTab('tab-mechanic')">
+          ⚙️ Aturan Promo (Mechanic)
+        </button>
+        <button class="nav-tab" data-tab="tab-products" onclick="switchTab('tab-products')">
+          📦 Data Produk & Import
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ======================================================= -->
+    <!-- TAB 1: DAFTAR HARGA CHANNEL                             -->
+    <!-- ======================================================= -->
+    <section id="tab-pricelist" class="tab-panel active">
+
+      <!-- Print Header -->
+      <div class="print-only-header" id="printHeader">
+        <h2 id="printTitle">Daftar Harga Promo Produk</h2>
+        <p id="printMeta"></p>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="card no-print">
+        <div class="card-header">
+          <div class="card-title">🎛️ Pengaturan Simulasi & Filter Channel</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-success btn-sm" onclick="exportToExcel()">📥 Download Excel (.xlsx)</button>
+            <button class="btn btn-primary btn-sm" onclick="printPriceList()">🖨️ Cetak / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label class="form-label" for="channelSelect">Pilih Channel Penjualan</label>
+            <select id="channelSelect" class="form-control" onchange="onSettingsChange()">
+              <option value="ALL">🌐 Semua Channel (Perbandingan)</option>
+              <option value="WHS/SUBDIST">WHS / SUBDIST (Wholesale & Subdist)</option>
+              <option value="BBS">BBS (Baby Shop)</option>
+              <option value="SPM">SPM (Supermarket)</option>
+              <option value="MMT">MMT (Mini Market)</option>
+              <option value="RTL">RTL (Retail)</option>
+              <option value="COS">COS (Cosmetic)</option>
+              <option value="DGS">DGS (Drugstore)</option>
+              <option value="ONL" selected>ONL (Online / E-Commerce)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Diskon Tactical (TAC %)</label>
+            <div class="toggle-wrapper">
+              <span class="toggle-label-text" id="tacticalStatusLabel">PB + Tactical Aktif</span>
+              <label class="switch">
+                <input type="checkbox" id="tacticalToggle" checked onchange="onSettingsChange()" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regularDiscInput">Diskon Reguler Tambahan (%)</label>
+            <div class="input-with-presets">
+              <input type="number" id="regularDiscInput" class="form-control" value="0" min="0" max="100" step="0.5" oninput="onSettingsChange()" style="max-width: 90px;" />
+              <button type="button" class="preset-chip" data-reg="0" onclick="setRegularDisc(0)">0%</button>
+              <button type="button" class="preset-chip" data-reg="3" onclick="setRegularDisc(3)">3%</button>
+              <button type="button" class="preset-chip" data-reg="6" onclick="setRegularDisc(6)">6%</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="categoryFilterSelect">Filter Kategori Produk</label>
+            <select id="categoryFilterSelect" class="form-control" onchange="renderPriceList()">
+              <option value="">Semua Kategori</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="kpi-grid no-print" id="kpiGrid"></div>
+
+      <!-- Price List Table Card -->
+      <div class="card">
+        <div class="table-toolbar no-print">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchProductInput" class="form-control" placeholder="Cari nama produk (misal: Hair Lotion, Telon, Cologne)..." oninput="renderPriceList()" />
+          </div>
+          <div style="font-size: 0.82rem; color: var(--slate-600);" id="resultCountInfo"></div>
+        </div>
+
+        <div class="table-responsive" id="priceListTableContainer"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 2: ATURAN PROMO (MECHANIC)                          -->
+    <!-- ======================================================= -->
+    <section id="tab-mechanic" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚙️ Pengaturan Aturan Promo per Channel & Kategori</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-outline btn-sm" onclick="openMatrixModal()">📋 Lihat Matriks Semua Channel</button>
+            <button class="btn btn-accent btn-sm" onclick="openAddCategoryModal()">+ Tambah Kategori Promo</button>
+          </div>
+        </div>
+
+        <p style="font-size: 0.86rem; color: var(--slate-600); margin-bottom: 14px;">
+          Pilih channel di bawah ini untuk mengatur persentase <strong>Promo Bulletin (PB %)</strong>, tambahan <strong>Tactical (TAC %)</strong>, dan <strong>Keterangan Syarat Minimal Order</strong>. Perubahan otomatis tersimpan.
+        </p>
+
+        <div class="channel-pills" id="mechanicChannelPills"></div>
+
+        <div class="table-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchMechanicInput" class="form-control" placeholder="Cari kategori promo..." oninput="renderMechanicTable()" />
+          </div>
+          <div style="font-size: 0.82rem; color: var(--slate-600);">
+            Total Promo = <strong>PB % + TAC %</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 45px;">No</th>
+                <th>Kategori Produk</th>
+                <th class="text-right" style="width: 120px;">Promo PB (%)</th>
+                <th class="text-right" style="width: 120px;">Tactical TAC (%)</th>
+                <th class="text-right" style="width: 120px;">Total Promo (%)</th>
+                <th>Keterangan / Syarat Minimal Order</th>
+                <th class="text-center" style="width: 110px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="mechanicTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- TAB 3: DATA PRODUK & IMPORT                             -->
+    <!-- ======================================================= -->
+    <section id="tab-products" class="tab-panel">
+      <div class="two-col-grid">
+        <!-- Upload Excel / CSV -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📤 Upload File Excel / CSV</div>
+            <button class="btn btn-outline btn-sm" onclick="downloadTemplateExcel()">⬇️ Download Template</button>
+          </div>
+          <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('excelFileInput').click()">
+            <div style="font-size: 2rem; margin-bottom: 8px;">📄</div>
+            <div style="font-weight: 600; color: var(--navy-900); margin-bottom: 4px;">
+              Klik atau Seret File (.xlsx, .xls, .csv) ke Sini
+            </div>
+            <div style="font-size: 0.8rem; color: var(--slate-500);">
+              Kolom didukung: <strong>Isi/Karton</strong>, <strong>Nama Produk</strong>, <strong>Kategori Produk</strong>, <strong>Harga Normal (INC PPN)</strong>.<br>
+              <em>Jika kolom Kategori kosong, sistem akan mendeteksi otomatis dari Nama Produk.</em>
+            </div>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleFileSelect(event)" />
+          </div>
+        </div>
+
+        <!-- Copy-Paste Tabel -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Copy-Paste Tabel Langsung</div>
+            <button class="btn btn-outline btn-sm" onclick="loadSampleProducts()">✨ Isi Data Contoh</button>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--slate-600); margin-bottom: 8px;">
+            Tempel (Ctrl+V) baris dari Excel/Spreadsheet dengan urutan kolom:<br>
+            <code>Isi/Karton [Tab] Nama Produk [Tab] Kategori [Tab] Harga Normal</code> (atau tanpa Kategori).
+          </p>
+          <textarea id="pasteInputArea" class="paste-area" placeholder="Contoh:&#10;48&#9;CB HAIR LOTION 50ML XF COCONUT&#9;Baby Hair Lotion&#9;17016&#10;48&#9;CBABY COLOGNE 100 CHEERFUL SMILE&#9;Baby Cologne&#9;20979"></textarea>
+          <div style="display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end;">
+            <button class="btn btn-accent btn-sm" onclick="processPastedData('append')">+ Tambah ke Daftar</button>
+            <button class="btn btn-primary btn-sm" onclick="processPastedData('replace')">↻ Ganti Semua Produk</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Master Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📦 Daftar Master Produk (<span id="masterProductCount">0</span> Item)</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-accent btn-sm" onclick="openProductModal()">+ Tambah Produk Manual</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="clearAllProducts()">🗑️ Hapus Semua</button>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchMasterInput" class="form-control" placeholder="Cari produk di master data..." oninput="renderMasterProducts()" />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 45px;">No</th>
+                <th class="text-center" style="width: 90px;">Isi / Ktn</th>
+                <th>Nama Produk</th>
+                <th style="width: 220px;">Kategori Produk</th>
+                <th class="text-right" style="width: 160px;">Harga Normal (INC PPN)</th>
+                <th class="text-center" style="width: 140px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterProductsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Tambah/Edit Produk -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="productModalTitle" style="color: var(--navy-900);">Tambah Produk</h3>
+        <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+      </div>
+      <form onsubmit="saveProductForm(event)">
+        <input type="hidden" id="prodEditId" />
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Isi / Karton (PCS)</label>
+          <input type="number" id="prodPackSize" class="form-control" min="1" value="48" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Nama Produk</label>
+          <input type="text" id="prodName" class="form-control" placeholder="Contoh: CB HAIR LOTION 50ML XF COCONUT" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Kategori Produk</label>
+          <select id="prodCategory" class="form-control" required></select>
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label">Harga Normal (INC PPN) - Rp</label>
+          <input type="number" id="prodPrice" class="form-control" min="0" step="1" placeholder="17016" required />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('productModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Kategori Promo -->
+  <div class="modal-backdrop" id="categoryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color: var(--navy-900);">Tambah Kategori Aturan Promo</h3>
+        <button class="modal-close" onclick="closeModal('categoryModal')">&times;</button>
+      </div>
+      <form onsubmit="saveNewCategory(event)">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Nama Kategori Baru</label>
+          <input type="text" id="newCategoryName" class="form-control" placeholder="Contoh: Baby Diapers" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Default PB (%) untuk Semua Channel</label>
+          <input type="number" id="newCategoryPb" class="form-control" min="0" max="100" step="0.5" value="0" />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Default Tactical (%) untuk Semua Channel</label>
+          <input type="number" id="newCategoryTac" class="form-control" min="0" max="100" step="0.5" value="0" />
+        </div>
+        <div class="form-group" style="margin-bottom: 18px;">
+          <label class="form-label">Keterangan Default</label>
+          <input type="text" id="newCategoryNote" class="form-control" placeholder="Contoh: Min 12 pcs" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('categoryModal')">Batal</button>
+          <button type="submit" class="btn btn-primary">+ Tambah Kategori</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Preview Import Excel -->
+  <div class="modal-backdrop" id="importPreviewModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 style="color: var(--navy-900);">Preview Data Import Excel (<span id="previewCount">0</span> Baris)</h3>
+        <button class="modal-close" onclick="closeModal('importPreviewModal')">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--slate-600); margin-bottom: 12px;">
+        Periksa hasil pembacaan kolom dan deteksi kategori di bawah ini sebelum menyimpan.
+      </p>
+      <div class="table-responsive" style="max-height: 45vh; margin-bottom: 16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Isi/Ktn</th>
+              <th>Nama Produk</th>
+              <th>Kategori Terdeteksi</th>
+              <th class="text-right">Harga Normal</th>
+            </tr>
+          </thead>
+          <tbody id="importPreviewBody"></tbody>
+        </table>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('importPreviewModal')">Batal</button>
+        <button type="button" class="btn btn-accent" onclick="confirmExcelImport('append')">+ Tambahkan ke Data Ada</button>
+        <button type="button" class="btn btn-primary" onclick="confirmExcelImport('replace')">↻ Ganti Semua Data Produk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Matriks Semua Channel -->
+  <div class="modal-backdrop" id="matrixModal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 style="color: var(--navy-900);">Matriks Promo Semua Channel (PB% + TAC%)</h3>
+        <button class="modal-close" onclick="closeModal('matrixModal')">&times;</button>
+      </div>
+      <div class="table-responsive" style="max-height: 65vh;">
+        <table id="matrixTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI CHANNEL & DEFAULT DATA (SESUAI PROMO MECHANIC GT & ONL)
+    // =========================================================================
+    const CHANNELS = [
+      { id: 'WHS/SUBDIST', name: 'WHS/SUBDIST', group: 'GT' },
+      { id: 'BBS', name: 'BBS', group: 'GT' },
+      { id: 'SPM', name: 'SPM', group: 'GT' },
+      { id: 'MMT', name: 'MMT', group: 'GT' },
+      { id: 'RTL', name: 'RTL', group: 'GT' },
+      { id: 'COS', name: 'COS', group: 'GT' },
+      { id: 'DGS', name: 'DGS', group: 'GT' },
+      { id: 'ONL', name: 'ONL', group: 'ONL' }
+    ];
+
+    const STORAGE_KEYS = {
+      PRODUCTS: 'promoCalc_v1_products',
+      RULES: 'promoCalc_v1_rules',
+      CATEGORIES: 'promoCalc_v1_categories',
+      SETTINGS: 'promoCalc_v1_settings'
+    };
+
+    const DEFAULT_CATEGORIES = [
+      'Baby Hair Lotion',
+      'Baby Cologne',
+      'Baby Oil',
+      'Baby Cream',
+      'Baby Wash Reg',
+      'Baby Wash XF (100ml/200ml)',
+      'Baby Powder 35gr',
+      'Baby Powder (Exclude 35gr)',
+      'Baby Telon Oil Plus',
+      'Baby Telon Oil Calming',
+      'Baby Cuddle Calm (ex Telon)',
+      'Baby Hair Serum',
+      'Baby Shampoo',
+      'Baby Lotion',
+      'Baby Soap',
+      'Baby Gift Packs',
+      'Baby Gift Packs Newborn',
+      'Baby Gift Daily',
+      'Dish Wash Manual Liquid',
+      'Fabric Care Liquid',
+      'Kids Cologne',
+      'Kids Shampoo',
+      'Kids Wash',
+      'Lainnya (Non-Promo)'
+    ];
+
+    function buildDefaultRules() {
+      const r = {};
+      const setCat = (cat, map) => {
+        r[cat] = {};
+        CHANNELS.forEach(ch => {
+          r[cat][ch.id] = map[ch.id] ? { ...map[ch.id] } : { pb: 0, tac: 0, note: '-' };
+        });
+      };
+
+      const gtAll = (pbW, pbB, pbS, pbM, pbR, tac, noteGt, noteRtl = 'Min 3 pcs') => ({
+        'WHS/SUBDIST': { pb: pbW, tac, note: `PB: Min 24${noteGt ? ' | ' + noteGt : ''}` },
+        'BBS': { pb: pbB, tac, note: `PB: Min 12${noteGt ? ' | ' + noteGt : ''}` },
+        'SPM': { pb: pbS, tac, note: `PB: Min 12${noteGt ? ' | ' + noteGt : ''}` },
+        'MMT': { pb: pbM, tac, note: `PB: Min 3${noteGt ? ' | ' + noteGt : ''}` },
+        'RTL': { pb: pbR, tac: 0, note: pbR > 0 ? noteRtl : '-' },
+        'COS': { pb: pbR, tac: 0, note: pbR > 0 ? noteRtl : '-' },
+        'DGS': { pb: pbR, tac: 0, note: pbR > 0 ? noteRtl : '-' }
+      });
+
+      setCat('Baby Hair Lotion', {
+        ...gtAll(10, 10, 10, 10, 3, 10, 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet'),
+        'ONL': { pb: 20, tac: 0, note: 'ALL Outlet ONL' }
+      });
+
+      setCat('Baby Cologne', {
+        ...gtAll(10, 10, 10, 10, 0, 10, 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet'),
+        'ONL': { pb: 17, tac: 0, note: 'ALL Outlet ONL' }
+      });
+
+      setCat('Baby Oil', {
+        ...gtAll(10, 10, 10, 10, 3, 5, 'TAC: Min 48 (5%) Selected Outlet'),
+        'ONL': { pb: 18, tac: 2, note: 'PB: ALL Outlet ONL | TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Cream', {
+        ...gtAll(10, 10, 10, 10, 3, 17, 'TAC: Min 48 (10%) + Min 96 (7%) Selected Outlet'),
+        'ONL': { pb: 20, tac: 5, note: 'PB: ALL Outlet ONL | TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Wash Reg', {
+        ...gtAll(5, 5, 5, 5, 0, 5, 'TAC: Min 96 (5%) Selected Outlet'),
+        'ONL': { pb: 5, tac: 0, note: 'ALL Outlet ONL' }
+      });
+
+      setCat('Baby Wash XF (100ml/200ml)', {
+        'WHS/SUBDIST': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'ONL': { pb: 10, tac: 0, note: 'PB: Selected Outlet (100XF / 200 Doy)' }
+      });
+
+      setCat('Baby Powder 35gr', {
+        'WHS/SUBDIST': { pb: 0, tac: 8, note: 'TAC: Min 48 (5%) + Min 96 (3%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 8, note: 'TAC: Min 48 (5%) + Min 96 (3%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 8, note: 'TAC: Min 48 (5%) + Min 96 (3%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 8, note: 'TAC: Min 48 (5%) + Min 96 (3%) Selected Outlet' },
+        'ONL': { pb: 0, tac: 8, note: 'TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Powder (Exclude 35gr)', {
+        'WHS/SUBDIST': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'ONL': { pb: 0, tac: 10, note: 'TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Telon Oil Plus', {
+        'ONL': { pb: 15, tac: 10, note: 'PB: ALL Outlet ONL | TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Telon Oil Calming', {
+        'BBS': { pb: 10, tac: 0, note: 'Min 12 pcs' },
+        'SPM': { pb: 10, tac: 0, note: 'Min 12 pcs' },
+        'MMT': { pb: 10, tac: 0, note: 'Min 3 pcs' },
+        'ONL': { pb: 20, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Baby Cuddle Calm (ex Telon)', {
+        'BBS': { pb: 10, tac: 0, note: 'Min 12 pcs' },
+        'SPM': { pb: 10, tac: 0, note: 'Min 12 pcs' },
+        'MMT': { pb: 10, tac: 0, note: 'Min 3 pcs' },
+        'ONL': { pb: 20, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Baby Hair Serum', {
+        'BBS': { pb: 15, tac: 5, note: 'PB: Min 12 | TAC: Min 24 (5%) Selected Outlet' },
+        'SPM': { pb: 15, tac: 5, note: 'PB: Min 12 | TAC: Min 24 (5%) Selected Outlet' },
+        'MMT': { pb: 15, tac: 5, note: 'PB: Min 12 | TAC: Min 24 (5%) Selected Outlet' },
+        'ONL': { pb: 15, tac: 5, note: 'PB: ALL Outlet ONL | TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Shampoo', {
+        'WHS/SUBDIST': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 10, note: 'TAC: Min 48 (5%) + Min 96 (5%) Selected Outlet' },
+        'ONL': { pb: 0, tac: 10, note: 'TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Lotion', {
+        'ONL': { pb: 0, tac: 15, note: 'TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Soap', {
+        'WHS/SUBDIST': { pb: 0, tac: 10, note: 'TAC: Min 96 (10%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 10, note: 'TAC: Min 96 (10%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 10, note: 'TAC: Min 96 (10%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 10, note: 'TAC: Min 96 (10%) Selected Outlet' },
+        'ONL': { pb: 0, tac: 10, note: 'TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Gift Packs', {
+        'WHS/SUBDIST': { pb: 0, tac: 10, note: 'TAC: Min 6 (10%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 10, note: 'TAC: Min 6 (10%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 10, note: 'TAC: Min 6 (10%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 10, note: 'TAC: Min 6 (10%) Selected Outlet' },
+        'ONL': { pb: 15, tac: 2, note: 'PB: Selected Outlet | TAC: Selected Outlet' }
+      });
+
+      setCat('Baby Gift Packs Newborn', {
+        'BBS': { pb: 10, tac: 0, note: 'Min 12 pcs' },
+        'ONL': { pb: 15, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Baby Gift Daily', {
+        'WHS/SUBDIST': { pb: 0, tac: 5, note: 'TAC: Min 6 (5%) Selected Outlet' },
+        'BBS': { pb: 0, tac: 5, note: 'TAC: Min 6 (5%) Selected Outlet' },
+        'SPM': { pb: 0, tac: 5, note: 'TAC: Min 6 (5%) Selected Outlet' },
+        'MMT': { pb: 0, tac: 5, note: 'TAC: Min 6 (5%) Selected Outlet' },
+        'ONL': { pb: 5, tac: 5, note: 'PB & TAC: Selected Outlet' }
+      });
+
+      setCat('Dish Wash Manual Liquid', {
+        'ONL': { pb: 13, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Fabric Care Liquid', {
+        'ONL': { pb: 13, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Kids Cologne', {
+        'ONL': { pb: 15, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Kids Shampoo', {
+        'ONL': { pb: 15, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Kids Wash', {
+        'ONL': { pb: 15, tac: 0, note: 'Selected Outlet' }
+      });
+
+      setCat('Lainnya (Non-Promo)', {});
+
+      return r;
+    }
+
+    const SAMPLE_PRODUCTS = [
+      { id: 'p1', pack: 48, name: 'CB HAIR LOTION 50ML XF COCONUT', category: 'Baby Hair Lotion', price: 17016 },
+      { id: 'p2', pack: 48, name: 'CB HAIR LOTION 50ML XF CANDLE NUT', category: 'Baby Hair Lotion', price: 17016 },
+      { id: 'p3', pack: 48, name: 'CB HAIR LOTION 100ML XF ALMOND', category: 'Baby Hair Lotion', price: 25752 },
+      { id: 'p4', pack: 48, name: 'CBABY COLOGNE 100 CHEERFUL SMILE', category: 'Baby Cologne', price: 20979 },
+      { id: 'p5', pack: 48, name: 'CBABY COLOGNE 100 LOVELY KISS', category: 'Baby Cologne', price: 20979 },
+      { id: 'p6', pack: 48, name: 'CBABY OIL 100+100 MILD GENTLE BTL', category: 'Baby Oil', price: 21412 },
+      { id: 'p7', pack: 96, name: 'CBABY OIL 50+50 SOFT SMOOTH BTL', category: 'Baby Oil', price: 11999 },
+      { id: 'p8', pack: 12, name: 'CBABY WASH 100ML XF MLD&GNTL BTL', category: 'Baby Wash XF (100ml/200ml)', price: 12821 },
+      { id: 'p9', pack: 24, name: 'CBABY WASH 200ML MILD&GENTLE DOY REFFIL', category: 'Baby Wash XF (100ml/200ml)', price: 8603 },
+      { id: 'p10', pack: 24, name: 'CBABY WASH 375ML MILD&GENTLE DOY', category: 'Baby Wash Reg', price: 24176 },
+      { id: 'p11', pack: 12, name: 'CBABY WASH 600ML MILD&GENTLE DOY', category: 'Baby Wash Reg', price: 35531 },
+      { id: 'p12', pack: 60, name: 'CB Telon Oil Plus 60ML', category: 'Baby Telon Oil Plus', price: 14652 },
+      { id: 'p13', pack: 60, name: 'CB Telon Oil Plus 90ML', category: 'Baby Telon Oil Plus', price: 19758 },
+      { id: 'p14', pack: 48, name: 'CB Telon Oil Plus 150ML', category: 'Baby Telon Oil Plus', price: 31080 },
+      { id: 'p15', pack: 60, name: 'CBABY TELON OIL PLUS 60ML CUDDLE CALM', category: 'Baby Telon Oil Calming', price: 18204 },
+      { id: 'p16', pack: 72, name: 'CBABY CREAM 50G CUDDLE CALM', category: 'Baby Cuddle Calm (ex Telon)', price: 17205 },
+      { id: 'p17', pack: 24, name: 'CBABY HAIR SERUM 70ML CUDDLE CALM', category: 'Baby Hair Serum', price: 31000 },
+      { id: 'p18', pack: 48, name: 'CB POWDER 35+15 GR MILD GENTLE', category: 'Baby Powder 35gr', price: 3685 },
+      { id: 'p19', pack: 48, name: 'CB POWDER 75+25 GR SOFT SMOOTH', category: 'Baby Powder (Exclude 35gr)', price: 5528 },
+      { id: 'p20', pack: 24, name: 'CB POWDER 200+60 GR FRESH NOURISH', category: 'Baby Powder (Exclude 35gr)', price: 13697 },
+      { id: 'p21', pack: 72, name: 'CB CREAM 50G MILD&GENTLE JAR RL25', category: 'Baby Cream', price: 15174 },
+      { id: 'p22', pack: 24, name: 'CB CREAM 100G SOFT&SMOOTH JAR RL25', category: 'Baby Cream', price: 26474 },
+      { id: 'p23', pack: 96, name: 'CB SHAMPOO 50ML XF ALMOND', category: 'Baby Shampoo', price: 7781 },
+      { id: 'p24', pack: 48, name: 'CBABY LOTION 100ML MILD&GENTLE BTL', category: 'Baby Lotion', price: 13864 },
+      { id: 'p25', pack: 144, name: 'CBABY SOAP 60G MILD&GENTLE RL25', category: 'Baby Soap', price: 3900 },
+      { id: 'p26', pack: 6, name: 'CBABY GIFT EACH GIFT BOX RL20 X6', category: 'Baby Gift Packs', price: 98834 },
+      { id: 'p27', pack: 24, name: 'CBABY GIFT EACH DAILY SET RL25 X24', category: 'Baby Gift Daily', price: 27406 },
+      { id: 'p28', pack: 6, name: 'CBABY LIQDET 700ML ANTIBAC DLPCK', category: 'Dish Wash Manual Liquid', price: 37063 },
+      { id: 'p29', pack: 12, name: 'CBABY FAB SFTR 700ML MILD & GENTLE DOY', category: 'Fabric Care Liquid', price: 18526 },
+      { id: 'p30', pack: 48, name: 'CKIDS CLGNE 100ML BTL STRAWBERRY', category: 'Kids Cologne', price: 15385 }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let products = [];
+    let categories = [];
+    let promoRules = {};
+    let settings = {
+      channel: 'ONL',
+      includeTactical: true,
+      regularDisc: 0
+    };
+    let activeMechanicChannel = 'ONL';
+    let pendingImportData = [];
+
+    // =========================================================================
+    // INISIALISASI & LOCALSTORAGE
+    // =========================================================================
+    function initApp() {
+      const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+      categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+
+      const savedRules = localStorage.getItem(STORAGE_KEYS.RULES);
+      promoRules = savedRules ? JSON.parse(savedRules) : buildDefaultRules();
+
+      const savedProds = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+      products = savedProds ? JSON.parse(savedProds) : JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+
+      const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+      if (savedSettings) {
+        settings = { ...settings, ...JSON.parse(savedSettings) };
+      }
+
+      // Apply settings to UI
+      document.getElementById('channelSelect').value = settings.channel;
+      document.getElementById('tacticalToggle').checked = settings.includeTactical;
+      document.getElementById('regularDiscInput').value = settings.regularDisc;
+      updatePresetChips(settings.regularDisc);
+      updateTacticalLabel();
+
+      populateCategoryDropdowns();
+      renderPriceList();
+      renderMechanicChannelPills();
+      renderMechanicTable();
+      renderMasterProducts();
+      setupDropzone();
+    }
+
+    function saveAllToStorage() {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEYS.RULES, JSON.stringify(promoRules));
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    }
+
+    function resetToDefault() {
+      if (!confirm('Kembalikan semua data produk contoh dan aturan promo GT & ONL ke pengaturan awal?')) return;
+      categories = [...DEFAULT_CATEGORIES];
+      promoRules = buildDefaultRules();
+      products = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+      settings = { channel: 'ONL', includeTactical: true, regularDisc: 0 };
+      saveAllToStorage();
+
+      document.getElementById('channelSelect').value = settings.channel;
+      document.getElementById('tacticalToggle').checked = settings.includeTactical;
+      document.getElementById('regularDiscInput').value = settings.regularDisc;
+      updatePresetChips(0);
+      updateTacticalLabel();
+      populateCategoryDropdowns();
+      renderPriceList();
+      renderMechanicTable();
+      renderMasterProducts();
+      showToast('Data dan aturan promo berhasil dikembalikan ke default.', 'success');
+    }
+
+    // =========================================================================
+    // HELPER FORMATTING, PARSING & AUTO-DETEKSI KATEGORI
+    // =========================================================================
+    function formatRupiah(num) {
+      if (isNaN(num) || num === null) return 'Rp0';
+      return 'Rp' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatPct(num) {
+      if (!num || isNaN(num)) return '0%';
+      const rounded = Math.round(num * 100) / 100;
+      return rounded + '%';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseCurrency(val) {
+      if (typeof val === 'number') return Math.round(val);
+      if (!val) return 0;
+      let s = String(val).replace(/rp|\s|\*/gi, '').trim();
+      // Cek format ribuan vs desimal
+      if (/,\d{3}($|,)/.test(s)) {
+        s = s.replace(/,/g, '');
+      }
+      if (/\.\d{3}($|\.)/.test(s)) {
+        s = s.replace(/\./g, '');
+      }
+      s = s.replace(/,/g, '.');
+      s = s.replace(/[^0-9.-]/g, '');
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : Math.round(n);
+    }
+
+    function autoDetectCategory(name) {
+      const u = String(name || '').toUpperCase();
+      if (u.includes('HAIR LOTION')) return 'Baby Hair Lotion';
+      if (u.includes('CKIDS') && (u.includes('CLGNE') || u.includes('COLOGNE'))) return 'Kids Cologne';
+      if (u.includes('CKIDS') && (u.includes('SHMP') || u.includes('SHAMPOO'))) return 'Kids Shampoo';
+      if (u.includes('CKIDS') && (u.includes('BW') || u.includes('WSH') || u.includes('WASH'))) return 'Kids Wash';
+      if (u.includes('COLOGNE') || u.includes('CLGNE')) return 'Baby Cologne';
+      if (u.includes('BABY OIL') || u.includes('CBABY OIL')) return 'Baby Oil';
+      if (u.includes('HAIR SERUM')) return 'Baby Hair Serum';
+      if (u.includes('TELON') && u.includes('CUDDLE CALM')) return 'Baby Telon Oil Calming';
+      if (u.includes('TELON')) return 'Baby Telon Oil Plus';
+      if (u.includes('CUDDLE CALM')) return 'Baby Cuddle Calm (ex Telon)';
+      if (u.includes('POWDER') && (u.includes('35+15') || u.includes('35GR') || u.includes('35 '))) return 'Baby Powder 35gr';
+      if (u.includes('POWDER')) return 'Baby Powder (Exclude 35gr)';
+      if (u.includes('CREAM') || u.includes('CRM')) return 'Baby Cream';
+      if (u.includes('SHAMPOO') || u.includes('SHMP')) return 'Baby Shampoo';
+      if (u.includes('LOTION') || u.includes('MOSC')) return 'Baby Lotion';
+      if (u.includes('SOAP')) return 'Baby Soap';
+      if (u.includes('GIFT') && u.includes('NEWBORN')) return 'Baby Gift Packs Newborn';
+      if (u.includes('GIFT') && (u.includes('DAILY') || u.includes('BASIC') || u.includes('COMPLETE') || u.includes('FUN'))) return 'Baby Gift Daily';
+      if (u.includes('GIFT')) return 'Baby Gift Packs';
+      if (u.includes('LIQDET') || u.includes('LIQCLEAN') || u.includes('DISH')) return 'Dish Wash Manual Liquid';
+      if (u.includes('FAB SFTR') || u.includes('FABRIC')) return 'Fabric Care Liquid';
+      if ((u.includes('WASH') || u.includes('WSH')) && (u.includes('100ML XF') || u.includes('200ML'))) return 'Baby Wash XF (100ml/200ml)';
+      if (u.includes('WASH') || u.includes('WSH') || u.includes('BATH')) return 'Baby Wash Reg';
+      return 'Lainnya (Non-Promo)';
+    }
+
+    function matchCategoryName(rawCat, productName) {
+      if (!rawCat || !String(rawCat).trim()) return autoDetectCategory(productName);
+      const clean = String(rawCat).trim().toLowerCase();
+      const exact = categories.find(c => c.toLowerCase() === clean);
+      if (exact) return exact;
+      const partial = categories.find(c => c.toLowerCase().includes(clean) || clean.includes(c.toLowerCase()));
+      if (partial) return partial;
+      return autoDetectCategory(productName);
+    }
+
+    // =========================================================================
+    // KALKULASI HARGA PROMO
+    // =========================================================================
+    function calculateProductPrice(product, channelId, includeTactical, regularDiscPct) {
+      const rule = (promoRules[product.category] && promoRules[product.category][channelId])
+        ? promoRules[product.category][channelId]
+        : { pb: 0, tac: 0, note: '-' };
+
+      const pbPct = Number(rule.pb) || 0;
+      const tacPct = includeTactical ? (Number(rule.tac) || 0) : 0;
+      const promoPct = Math.min(100, pbPct + tacPct);
+      const regPct = Math.min(100, Math.max(0, Number(regularDiscPct) || 0));
+
+      // Rumus sesuai spreadsheet: Harga Normal * (1 - PB% - TAC%) * (1 - Reguler%)
+      const afterPromo = product.price * Math.max(0, (1 - promoPct / 100));
+      const netPrice = afterPromo * Math.max(0, (1 - regPct / 100));
+      const dppPrice = Math.round(netPrice / 1.11);
+      const effectiveDiscPct = product.price > 0 ? ((1 - netPrice / product.price) * 100) : 0;
+
+      return {
+        pbPct,
+        tacRawPct: Number(rule.tac) || 0,
+        tacPct,
+        promoPct,
+        regPct,
+        effectiveDiscPct,
+        afterPromo,
+        netPrice,
+        dppPrice,
+        note: rule.note || '-'
+      };
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION & SETTINGS EVENTS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+      if (tabId === 'tab-pricelist') renderPriceList();
+      if (tabId === 'tab-mechanic') renderMechanicTable();
+      if (tabId === 'tab-products') renderMasterProducts();
+    }
+
+    function onSettingsChange() {
+      settings.channel = document.getElementById('channelSelect').value;
+      settings.includeTactical = document.getElementById('tacticalToggle').checked;
+      let reg = parseFloat(document.getElementById('regularDiscInput').value);
+      if (isNaN(reg) || reg < 0) reg = 0;
+      if (reg > 100) reg = 100;
+      settings.regularDisc = reg;
+
+      updatePresetChips(reg);
+      updateTacticalLabel();
+      saveAllToStorage();
+      renderPriceList();
+    }
+
+    function setRegularDisc(val) {
+      document.getElementById('regularDiscInput').value = val;
+      onSettingsChange();
+    }
+
+    function updatePresetChips(val) {
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.classList.toggle('active', Number(chip.dataset.reg) === Number(val));
+      });
+    }
+
+    function updateTacticalLabel() {
+      const lbl = document.getElementById('tacticalStatusLabel');
+      lbl.textContent = settings.includeTactical ? 'PB + Tactical Aktif' : 'PB Only (Tanpa Tactical)';
+    }
+
+    function populateCategoryDropdowns() {
+      const filterSel = document.getElementById('categoryFilterSelect');
+      const prevFilter = filterSel.value;
+      filterSel.innerHTML = '<option value="">Semua Kategori</option>' +
+        categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (categories.includes(prevFilter)) filterSel.value = prevFilter;
+
+      const prodSel = document.getElementById('prodCategory');
+      prodSel.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    // =========================================================================
+    // RENDER TAB 1: DAFTAR HARGA CHANNEL
+    // =========================================================================
+    function getFilteredProductsForPriceList() {
+      const q = document.getElementById('searchProductInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilterSelect').value;
+      return products.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        const matchCat = !cat || p.category === cat;
+        return matchQ && matchCat;
+      });
+    }
+
+    function renderPriceList() {
+      const list = getFilteredProductsForPriceList();
+      const ch = settings.channel;
+      const container = document.getElementById('priceListTableContainer');
+      document.getElementById('resultCountInfo').textContent = `Menampilkan ${list.length} dari ${products.length} produk`;
+
+      updatePrintHeader();
+
+      if (list.length === 0) {
+        renderKPIs([], ch);
+        container.innerHTML = `<div style="padding: 36px; text-align: center; color: var(--slate-500);">
+          Tidak ada produk yang sesuai filter. Silakan ubah kata kunci pencarian atau tambah produk di tab <strong>Data Produk & Import</strong>.
+        </div>`;
+        return;
+      }
+
+      if (ch === 'ALL') {
+        renderComparisonTable(list, container);
+      } else {
+        renderSingleChannelTable(list, ch, container);
+      }
+    }
+
+    function renderKPIs(list, ch) {
+      const kpiGrid = document.getElementById('kpiGrid');
+      const totalItems = list.length;
+      let sumNormal = 0;
+      let sumNet = 0;
+      let sumEffDisc = 0;
+
+      const targetChannel = ch === 'ALL' ? 'ONL' : ch;
+      list.forEach(p => {
+        const calc = calculateProductPrice(p, targetChannel, settings.includeTactical, settings.regularDisc);
+        sumNormal += p.price;
+        sumNet += calc.netPrice;
+        sumEffDisc += calc.effectiveDiscPct;
+      });
+
+      const avgDisc = totalItems > 0 ? (sumEffDisc / totalItems) : 0;
+      const chLabel = ch === 'ALL' ? 'Semua Channel (Ref: ONL)' : ch;
+
+      kpiGrid.innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-title">Channel Aktif</div>
+          <div class="kpi-value">${escapeHtml(chLabel)}</div>
+          <div class="kpi-sub">${settings.includeTactical ? 'Mode: PB + Tactical' : 'Mode: PB Only'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Total SKU Ditampilkan</div>
+          <div class="kpi-value">${totalItems} Produk</div>
+          <div class="kpi-sub">Diskon Reguler: ${formatPct(settings.regularDisc)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Rata-rata Total Diskon</div>
+          <div class="kpi-value">${avgDisc.toFixed(1)}%</div>
+          <div class="kpi-sub">Gabungan Promo + Reguler</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Total Harga Net (1 Pcs/SKU)</div>
+          <div class="kpi-value">${formatRupiah(sumNet)}</div>
+          <div class="kpi-sub">Normal: ${formatRupiah(sumNormal)}</div>
+        </div>
+      `;
+    }
+
+    function renderSingleChannelTable(list, channelId, container) {
+      renderKPIs(list, channelId);
+
+      let totalNormal = 0;
+      let totalNet = 0;
+      let totalDpp = 0;
+
+      const rowsHtml = list.map((p, idx) => {
+        const c = calculateProductPrice(p, channelId, settings.includeTactical, settings.regularDisc);
+        totalNormal += p.price;
+        totalNet += c.netPrice;
+        totalDpp += c.dppPrice;
+
+        const tacBadge = c.tacRawPct > 0
+          ? (settings.includeTactical
+              ? `<span class="badge badge-amber">${formatPct(c.tacPct)}</span>`
+              : `<span class="badge badge-gray badge-strike" title="Tactical dinonaktifkan">${formatPct(c.tacRawPct)}</span>`)
+          : `<span class="badge badge-gray">0%</span>`;
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center font-mono">${p.pack}</td>
+            <td class="fw-bold">${escapeHtml(p.name)}</td>
+            <td><span class="badge badge-navy">${escapeHtml(p.category)}</span></td>
+            <td class="text-right font-mono">${formatRupiah(p.price)}</td>
+            <td class="text-right font-mono">${c.pbPct > 0 ? `<span class="badge badge-green">${formatPct(c.pbPct)}</span>` : '<span class="badge badge-gray">0%</span>'}</td>
+            <td class="text-right font-mono">${tacBadge}</td>
+            <td class="text-right font-mono fw-bold">${formatPct(c.promoPct)}</td>
+            <td class="text-right font-mono">${formatPct(c.regPct)}</td>
+            <td class="text-right font-mono net-price-cell">${formatRupiah(c.netPrice)}</td>
+            <td class="text-right font-mono dpp-price-cell">${formatRupiah(c.dppPrice)}</td>
+            <td style="font-size: 0.78rem; color: var(--slate-600);">${escapeHtml(c.note)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 42px;">No</th>
+              <th class="text-center" style="width: 70px;">Isi/Ktn</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th class="text-right">Harga Normal<br><small style="font-weight:400;">(INC PPN)</small></th>
+              <th class="text-right">PB %</th>
+              <th class="text-right">TAC %</th>
+              <th class="text-right">Disc Promo</th>
+              <th class="text-right">Reguler</th>
+              <th class="text-right">Harga Net Akhir<br><small style="font-weight:400;">(INC PPN)</small></th>
+              <th class="text-right">Harga DPP<br><small style="font-weight:400;">(Net / 1.11)</small></th>
+              <th>Syarat / Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-right">TOTAL (${list.length} SKU @ 1 PCS)</td>
+              <td class="text-right font-mono">${formatRupiah(totalNormal)}</td>
+              <td colspan="4"></td>
+              <td class="text-right font-mono">${formatRupiah(totalNet)}</td>
+              <td class="text-right font-mono">${formatRupiah(totalDpp)}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    function renderComparisonTable(list, container) {
+      renderKPIs(list, 'ALL');
+
+      const channelHeaders = CHANNELS.map(ch =>
+        `<th class="text-right">${escapeHtml(ch.name)}<br><small style="font-weight:400;">Net INC PPN</small></th>`
+      ).join('');
+
+      const rowsHtml = list.map((p, idx) => {
+        const results = CHANNELS.map(ch => ({
+          id: ch.id,
+          ...calculateProductPrice(p, ch.id, settings.includeTactical, settings.regularDisc)
+        }));
+
+        const minPrice = Math.min(...results.map(r => r.netPrice));
+
+        const cellsHtml = results.map(r => {
+          const isBest = r.netPrice === minPrice && r.effectiveDiscPct > 0;
+          return `
+            <td class="text-right font-mono" title="DPP: ${formatRupiah(r.dppPrice)} | ${escapeHtml(r.note)}">
+              <div class="${isBest ? 'fw-bold' : ''}" style="color: ${isBest ? 'var(--green-600)' : 'var(--navy-900)'};">
+                ${formatRupiah(r.netPrice)}
+              </div>
+              <div style="font-size: 0.72rem; color: var(--slate-500);">
+                Disc ${formatPct(r.effectiveDiscPct)}
+              </div>
+              ${isBest ? '<span class="best-price-pill">Termurah</span>' : ''}
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center font-mono">${p.pack}</td>
+            <td class="fw-bold" style="min-width: 210px;">${escapeHtml(p.name)}</td>
+            <td><span class="badge badge-navy">${escapeHtml(p.category)}</span></td>
+            <td class="text-right font-mono fw-bold">${formatRupiah(p.price)}</td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 42px;">No</th>
+              <th class="text-center">Isi/Ktn</th>
+              <th>Nama Produk</th>
+              <th>Kategori</th>
+              <th class="text-right">Harga Normal<br><small style="font-weight:400;">(INC PPN)</small></th>
+              ${channelHeaders}
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function updatePrintHeader() {
+      const chText = settings.channel === 'ALL' ? 'SEMUA CHANNEL (PERBANDINGAN)' : settings.channel;
+      const tacText = settings.includeTactical ? 'PB + Tactical Aktif' : 'PB Only (Tanpa Tactical)';
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      document.getElementById('printTitle').textContent = `DAFTAR HARGA PROMO PRODUK - CHANNEL ${chText}`;
+      document.getElementById('printMeta').textContent =
+        `Tanggal: ${dateStr}  |  Skema Promo: ${tacText}  |  Diskon Reguler Tambahan: ${formatPct(settings.regularDisc)}  |  Harga Net (INC PPN) & DPP (Net / 1.11)`;
+    }
+
+    function printPriceList() {
+      updatePrintHeader();
+      window.print();
+    }
+
+    // =========================================================================
+    // RENDER TAB 2: ATURAN PROMO (MECHANIC)
+    // =========================================================================
+    function renderMechanicChannelPills() {
+      const container = document.getElementById('mechanicChannelPills');
+      container.innerHTML = CHANNELS.map(ch => `
+        <button type="button" class="channel-pill ${ch.id === activeMechanicChannel ? 'active' : ''}"
+          onclick="selectMechanicChannel('${ch.id}')">
+          ${escapeHtml(ch.name)} <small style="opacity:0.75;">(${ch.group})</small>
+        </button>
+      `).join('');
+    }
+
+    function selectMechanicChannel(chId) {
+      activeMechanicChannel = chId;
+      renderMechanicChannelPills();
+      renderMechanicTable();
+    }
+
+    function renderMechanicTable() {
+      const q = document.getElementById('searchMechanicInput').value.trim().toLowerCase();
+      const filteredCats = categories.filter(c => !q || c.toLowerCase().includes(q));
+      const tbody = document.getElementById('mechanicTableBody');
+
+      tbody.innerHTML = filteredCats.map((cat, idx) => {
+        if (!promoRules[cat]) promoRules[cat] = {};
+        if (!promoRules[cat][activeMechanicChannel]) {
+          promoRules[cat][activeMechanicChannel] = { pb: 0, tac: 0, note: '-' };
+        }
+        const rule = promoRules[cat][activeMechanicChannel];
+        const total = (Number(rule.pb) || 0) + (Number(rule.tac) || 0);
+        const safeCat = encodeURIComponent(cat);
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="fw-bold">${escapeHtml(cat)}</td>
+            <td class="text-right">
+              <input type="number" class="inline-input" min="0" max="100" step="0.5"
+                value="${rule.pb}" onchange="updateRuleField('${safeCat}', 'pb', this.value)" />
+            </td>
+            <td class="text-right">
+              <input type="number" class="inline-input" min="0" max="100" step="0.5"
+                value="${rule.tac}" onchange="updateRuleField('${safeCat}', 'tac', this.value)" />
+            </td>
+            <td class="text-right font-mono fw-bold" style="color: var(--navy-800);">
+              ${formatPct(total)}
+            </td>
+            <td>
+              <input type="text" class="inline-input-text" value="${escapeHtml(rule.note)}"
+                placeholder="Misal: Min 12 pcs, Selected Outlet..."
+                onchange="updateRuleField('${safeCat}', 'note', this.value)" />
+            </td>
+            <td class="text-center">
+              <button class="btn btn-danger-outline btn-sm" onclick="deleteCategory('${safeCat}')" title="Hapus kategori">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateRuleField(encodedCat, field, rawVal) {
+      const cat = decodeURIComponent(encodedCat);
+      if (!promoRules[cat]) promoRules[cat] = {};
+      if (!promoRules[cat][activeMechanicChannel]) {
+        promoRules[cat][activeMechanicChannel] = { pb: 0, tac: 0, note: '-' };
+      }
+
+      if (field === 'pb' || field === 'tac') {
+        let val = parseFloat(rawVal);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 100) val = 100;
+        promoRules[cat][activeMechanicChannel][field] = val;
+      } else {
+        promoRules[cat][activeMechanicChannel][field] = rawVal.trim() || '-';
+      }
+
+      saveAllToStorage();
+      renderMechanicTable();
+      showToast(`Aturan ${cat} (${activeMechanicChannel}) diperbarui.`, 'success');
+    }
+
+    function openAddCategoryModal() {
+      document.getElementById('newCategoryName').value = '';
+      document.getElementById('newCategoryPb').value = 0;
+      document.getElementById('newCategoryTac').value = 0;
+      document.getElementById('newCategoryNote').value = '';
+      openModal('categoryModal');
+    }
+
+    function saveNewCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCategoryName').value.trim();
+      if (!name) return;
+      if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Kategori tersebut sudah ada.', 'error');
+        return;
+      }
+      const defPb = parseFloat(document.getElementById('newCategoryPb').value) || 0;
+      const defTac = parseFloat(document.getElementById('newCategoryTac').value) || 0;
+      const defNote = document.getElementById('newCategoryNote').value.trim() || '-';
+
+      categories.push(name);
+      promoRules[name] = {};
+      CHANNELS.forEach(ch => {
+        promoRules[name][ch.id] = { pb: defPb, tac: defTac, note: defNote };
+      });
+
+      saveAllToStorage();
+      populateCategoryDropdowns();
+      renderMechanicTable();
+      closeModal('categoryModal');
+      showToast(`Kategori "${name}" berhasil ditambahkan.`, 'success');
+    }
+
+    function deleteCategory(encodedCat) {
+      const cat = decodeURIComponent(encodedCat);
+      if (cat === 'Lainnya (Non-Promo)') {
+        showToast('Kategori default "Lainnya (Non-Promo)" tidak dapat dihapus.', 'error');
+        return;
+      }
+      if (!confirm(`Hapus kategori "${cat}" dari daftar aturan promo? Produk dengan kategori ini akan dipindahkan ke "Lainnya (Non-Promo)".`)) return;
+
+      categories = categories.filter(c => c !== cat);
+      delete promoRules[cat];
+      products.forEach(p => {
+        if (p.category === cat) p.category = 'Lainnya (Non-Promo)';
+      });
+
+      saveAllToStorage();
+      populateCategoryDropdowns();
+      renderMechanicTable();
+      renderMasterProducts();
+      showToast(`Kategori "${cat}" dihapus.`, 'success');
+    }
+
+    function openMatrixModal() {
+      const table = document.getElementById('matrixTable');
+      const headCols = CHANNELS.map(ch => `<th class="text-center">${escapeHtml(ch.name)}</th>`).join('');
+      const bodyRows = categories.map(cat => {
+        const cols = CHANNELS.map(ch => {
+          const r = (promoRules[cat] && promoRules[cat][ch.id]) ? promoRules[cat][ch.id] : { pb: 0, tac: 0 };
+          const tot = (Number(r.pb) || 0) + (Number(r.tac) || 0);
+          return `<td class="text-center font-mono" title="PB: ${r.pb}% | TAC: ${r.tac}%">
+            ${tot > 0 ? `<span class="badge badge-navy">${formatPct(tot)}</span>` : '<span style="color:#94a3b8;">-</span>'}
+          </td>`;
+        }).join('');
+        return `<tr><td class="fw-bold">${escapeHtml(cat)}</td>${cols}</tr>`;
+      }).join('');
+
+      table.innerHTML = `
+        <thead>
+          <tr><th>Kategori Produk</th>${headCols}</tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      `;
+      openModal('matrixModal');
+    }
+
+    // =========================================================================
+    // TAB 3: DATA PRODUK & IMPORT (EXCEL, PASTE, MANUAL)
+    // =========================================================================
+    function renderMasterProducts() {
+      const q = document.getElementById('searchMasterInput').value.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      );
+      document.getElementById('masterProductCount').textContent = products.length;
+
+      const tbody = document.getElementById('masterProductsBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding: 28px; color: var(--slate-500);">Belum ada data produk. Klik "Isi Data Contoh" atau upload file Excel Anda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td class="text-center font-mono">${p.pack}</td>
+          <td class="fw-bold">${escapeHtml(p.name)}</td>
+          <td><span class="badge badge-navy">${escapeHtml(p.category)}</span></td>
+          <td class="text-right font-mono fw-bold">${formatRupiah(p.price)}</td>
+          <td class="text-center">
+            <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="deleteProduct('${p.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openProductModal(editId = null) {
+      populateCategoryDropdowns();
+      if (editId) {
+        const prod = products.find(p => p.id === editId);
+        if (!prod) return;
+        document.getElementById('productModalTitle').textContent = 'Edit Produk';
+        document.getElementById('prodEditId').value = prod.id;
+        document.getElementById('prodPackSize').value = prod.pack;
+        document.getElementById('prodName').value = prod.name;
+        document.getElementById('prodCategory').value = categories.includes(prod.category) ? prod.category : categories[0];
+        document.getElementById('prodPrice').value = prod.price;
+      } else {
+        document.getElementById('productModalTitle').textContent = 'Tambah Produk Baru';
+        document.getElementById('prodEditId').value = '';
+        document.getElementById('prodPackSize').value = 48;
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodCategory').value = categories[0];
+        document.getElementById('prodPrice').value = '';
+      }
+      openModal('productModal');
+    }
+
+    function saveProductForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('prodEditId').value;
+      const pack = parseInt(document.getElementById('prodPackSize').value, 10) || 1;
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseCurrency(document.getElementById('prodPrice').value);
+
+      if (!name) return;
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          products[idx] = { id, pack, name, category, price };
+          showToast('Produk berhasil diperbarui.', 'success');
+        }
+      } else {
+        products.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          pack,
+          name,
+          category,
+          price
+        });
+        showToast('Produk baru berhasil ditambahkan.', 'success');
+      }
+
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      closeModal('productModal');
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Hapus produk ini dari daftar?')) return;
+      products = products.filter(p => p.id !== id);
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      showToast('Produk dihapus.', 'success');
+    }
+
+    function clearAllProducts() {
+      if (!confirm('Hapus SEMUA daftar produk saat ini?')) return;
+      products = [];
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      showToast('Semua produk telah dikosongkan.', 'success');
+    }
+
+    function loadSampleProducts() {
+      if (products.length > 0 && !confirm('Tambahkan / reset daftar produk dengan data contoh produk bayi Cussons?')) return;
+      products = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      showToast(`${products.length} data contoh produk berhasil dimuat!`, 'success');
+    }
+
+    // Paste Tabel Handler
+    function processPastedData(mode) {
+      const raw = document.getElementById('pasteInputArea').value.trim();
+      if (!raw) {
+        showToast('Silakan tempel data tabel terlebih dahulu.', 'error');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      const parsed = [];
+
+      lines.forEach((line, idx) => {
+        const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        if (cols.length < 2) return;
+
+        // Skip header line if detected
+        const firstLow = cols[0].toLowerCase();
+        const secondLow = (cols[1] || '').toLowerCase();
+        if (idx === 0 && (firstLow.includes('isi') || secondLow.includes('nama') || secondLow.includes('produk'))) {
+          return;
+        }
+
+        let pack = 1, name = '', rawCat = '', price = 0;
+        if (cols.length >= 4) {
+          pack = parseInt(cols[0].replace(/[^0-9]/g, ''), 10) || 1;
+          name = cols[1].trim();
+          rawCat = cols[2].trim();
+          price = parseCurrency(cols[3]);
+        } else if (cols.length === 3) {
+          // Bisa jadi: Isi | Nama | Harga  ATAU  Nama | Kategori | Harga
+          if (/^\d+$/.test(cols[0].trim())) {
+            pack = parseInt(cols[0].trim(), 10) || 1;
+            name = cols[1].trim();
+            price = parseCurrency(cols[2]);
+          } else {
+            name = cols[0].trim();
+            rawCat = cols[1].trim();
+            price = parseCurrency(cols[2]);
+          }
+        } else {
+          name = cols[0].trim();
+          price = parseCurrency(cols[1]);
+        }
+
+        if (name && price > 0) {
+          parsed.push({
+            id: 'p_' + Date.now() + '_' + idx,
+            pack,
+            name,
+            category: matchCategoryName(rawCat, name),
+            price
+          });
+        }
+      });
+
+      if (parsed.length === 0) {
+        showToast('Tidak ada baris valid yang terbaca. Pastikan ada Nama Produk & Harga Normal.', 'error');
+        return;
+      }
+
+      if (mode === 'replace') {
+        products = parsed;
+      } else {
+        products = products.concat(parsed);
+      }
+
+      document.getElementById('pasteInputArea').value = '';
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      showToast(`${parsed.length} produk berhasil diimpor dari Copy-Paste!`, 'success');
+    }
+
+    // Upload Excel / CSV Handler
+    function setupDropzone() {
+      const dz = document.getElementById('dropzone');
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          parseUploadedFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    function handleFileSelect(e) {
+      if (e.target.files && e.target.files[0]) {
+        parseUploadedFile(e.target.files[0]);
+        e.target.value = '';
+      }
+    }
+
+    function parseUploadedFile(file) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat (periksa koneksi internet untuk XLSX).', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+          // Cari baris header secara dinamis
+          let headerIdx = -1;
+          let colMap = { pack: -1, name: -1, cat: -1, price: -1 };
+
+          for (let r = 0; r < Math.min(15, rows.length); r++) {
+            const row = rows[r].map(c => String(c).toLowerCase().trim());
+            const nameIdx = row.findIndex(c => c.includes('nama produk') || c === 'produk' || c === 'product');
+            const priceIdx = row.findIndex(c => c.includes('harga') || c.includes('inc ppn'));
+            if (nameIdx !== -1 && priceIdx !== -1) {
+              headerIdx = r;
+              colMap.name = nameIdx;
+              colMap.price = priceIdx;
+              colMap.pack = row.findIndex(c => c.includes('isi') || c.includes('karton') || c.includes('kartoon') || c.includes('qty/ctn'));
+              colMap.cat = row.findIndex(c => c.includes('kategori') || c.includes('category'));
+              break;
+            }
+          }
+
+          // Fallback jika tidak ditemukan header eksplisit (asumsi urutan 4 kolom standar)
+          let startRow = headerIdx !== -1 ? headerIdx + 1 : 0;
+          if (headerIdx === -1) {
+            colMap = { pack: 0, name: 1, cat: 2, price: 3 };
+          }
+
+          const imported = [];
+          for (let r = startRow; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || row.length === 0) continue;
+            const rawName = String(row[colMap.name] || '').trim();
+            if (!rawName) continue;
+            const lowName = rawName.toLowerCase();
+            if (lowName === 'inc ppn' || lowName.startsWith('total') || lowName === 'exc ppn' || lowName === 'subtotal') continue;
+
+            const price = parseCurrency(row[colMap.price]);
+            if (price <= 0) continue;
+
+            const pack = colMap.pack !== -1 ? (parseInt(String(row[colMap.pack]).replace(/[^0-9]/g, ''), 10) || 1) : 1;
+            const rawCat = colMap.cat !== -1 ? String(row[colMap.cat] || '').trim() : '';
+
+            imported.push({
+              id: 'imp_' + Date.now() + '_' + r,
+              pack,
+              name: rawName,
+              category: matchCategoryName(rawCat, rawName),
+              price
+            });
+          }
+
+          if (imported.length === 0) {
+            showToast('Tidak ditemukan data produk valid di file tersebut.', 'error');
+            return;
+          }
+
+          pendingImportData = imported;
+          renderImportPreview();
+          openModal('importPreviewModal');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Excel/CSV. Pastikan format file valid.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderImportPreview() {
+      document.getElementById('previewCount').textContent = pendingImportData.length;
+      const tbody = document.getElementById('importPreviewBody');
+      tbody.innerHTML = pendingImportData.map((p, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td class="text-center font-mono">${p.pack}</td>
+          <td class="fw-bold">${escapeHtml(p.name)}</td>
+          <td>
+            <select class="form-control" style="padding: 4px 8px; font-size: 0.82rem;" onchange="pendingImportData[${idx}].category = this.value">
+              ${categories.map(c => `<option value="${escapeHtml(c)}" ${c === p.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </td>
+          <td class="text-right font-mono">${formatRupiah(p.price)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function confirmExcelImport(mode) {
+      if (mode === 'replace') {
+        products = [...pendingImportData];
+      } else {
+        products = products.concat(pendingImportData);
+      }
+      const count = pendingImportData.length;
+      pendingImportData = [];
+      saveAllToStorage();
+      renderMasterProducts();
+      renderPriceList();
+      closeModal('importPreviewModal');
+      showToast(`${count} produk berhasil diimpor dari Excel!`, 'success');
+    }
+
+    function downloadTemplateExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat.', 'error');
+        return;
+      }
+      const templateRows = [
+        ['Isi/Karton', 'Nama Produk', 'Kategori Produk', 'Harga Normal (INC PPN)'],
+        [48, 'CB HAIR LOTION 50ML XF COCONUT', 'Baby Hair Lotion', 17016],
+        [48, 'CBABY COLOGNE 100 CHEERFUL SMILE', 'Baby Cologne', 20979],
+        [48, 'CBABY OIL 100+100 MILD GENTLE BTL', 'Baby Oil', 21412],
+        [60, 'CB Telon Oil Plus 60ML', 'Baby Telon Oil Plus', 14652],
+        [48, 'CB POWDER 35+15 GR MILD GENTLE', 'Baby Powder 35gr', 3685]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(templateRows);
+      ws['!cols'] = [{ wch: 12 }, { wch: 38 }, { wch: 26 }, { wch: 22 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template Produk');
+      XLSX.writeFile(wb, 'Template_Import_Produk_Promo.xlsx');
+      showToast('Template Excel berhasil diunduh.', 'success');
+    }
+
+    // =========================================================================
+    // EXPORT EXCEL LAPORAN DAFTAR HARGA CHANNEL
+    // =========================================================================
+    function exportToExcel() {
+      const list = getFilteredProductsForPriceList();
+      if (list.length === 0) {
+        showToast('Tidak ada data produk untuk diekspor.', 'error');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Gunakan tombol Cetak / Save PDF.', 'error');
+        return;
+      }
+
+      const ch = settings.channel;
+      const dateStr = new Date().toLocaleDateString('id-ID');
+      const tacLabel = settings.includeTactical ? 'PB + Tactical' : 'PB Only';
+      const aoa = [];
+
+      if (ch === 'ALL') {
+        aoa.push(['DAFTAR HARGA PROMO PRODUK - PERBANDINGAN SEMUA CHANNEL']);
+        aoa.push([`Tanggal: ${dateStr} | Mode: ${tacLabel} | Diskon Reguler: ${settings.regularDisc}%`]);
+        aoa.push([]);
+        aoa.push(['No', 'Isi/Karton', 'Nama Produk', 'Kategori', 'Harga Normal (INC PPN)', ...CHANNELS.map(c => `${c.name} (Net INC PPN)`)]);
+
+        list.forEach((p, idx) => {
+          const chPrices = CHANNELS.map(c => Math.round(calculateProductPrice(p, c.id, settings.includeTactical, settings.regularDisc).netPrice));
+          aoa.push([idx + 1, p.pack, p.name, p.category, p.price, ...chPrices]);
+        });
+      } else {
+        aoa.push([`DAFTAR HARGA PROMO PRODUK - CHANNEL ${ch}`]);
+        aoa.push([`Tanggal: ${dateStr} | Mode: ${tacLabel} | Diskon Reguler Tambahan: ${settings.regularDisc}%`]);
+        aoa.push([]);
+        aoa.push(['No', 'Isi/Karton', 'Nama Produk', 'Kategori', 'Harga Normal (INC PPN)', 'PB (%)', 'TAC (%)', 'Total Disc Promo (%)', 'Disc Reguler (%)', 'Harga Net Akhir (INC PPN)', 'Harga DPP (Net / 1.11)', 'Keterangan / Syarat Order']);
+
+        let sumNorm = 0, sumNet = 0, sumDpp = 0;
+        list.forEach((p, idx) => {
+          const c = calculateProductPrice(p, ch, settings.includeTactical, settings.regularDisc);
+          const netRounded = Math.round(c.netPrice);
+          sumNorm += p.price;
+          sumNet += netRounded;
+          sumDpp += c.dppPrice;
+          aoa.push([
+            idx + 1,
+            p.pack,
+            p.name,
+            p.category,
+            p.price,
+            c.pbPct / 100,
+            c.tacPct / 100,
+            c.promoPct / 100,
+            c.regPct / 100,
+            netRounded,
+            c.dppPrice,
+            c.note
+          ]);
+        });
+
+        aoa.push(['', '', 'TOTAL', '', sumNorm, '', '', '', '', sumNet, sumDpp, '']);
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 11 }, { wch: 38 }, { wch: 24 }, { wch: 20 },
+        { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 14 }, { wch: 22 }, { wch: 20 }, { wch: 34 }
+      ];
+
+      // Format angka rupiah & persentase di Excel
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = 4; R <= range.e.r; ++R) {
+        for (let C = 4; C <= range.e.c; ++C) {
+          const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+          const cell = ws[cellRef];
+          if (!cell || typeof cell.v !== 'number') continue;
+          if (ch !== 'ALL' && C >= 5 && C <= 8) {
+            cell.z = '0.0%';
+          } else {
+            cell.z = '#,##0';
+          }
+        }
+      }
+
+      const wb = XLSX.utils.book_new();
+      const safeSheetName = (ch === 'ALL' ? 'Perbandingan Channel' : ch).replace(/[\\/?*[\]]/g, '_').slice(0, 31);
+      XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+      const fileChannel = ch === 'ALL' ? 'Semua_Channel' : ch.replace(/[\\/]/g, '-');
+      XLSX.writeFile(wb, `Daftar_Harga_Promo_${fileChannel}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('File Excel daftar harga berhasil diunduh!', 'success');
+    }
+
+    // =========================================================================
+    // MODAL & TOAST UTILITIES
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    // Close modal when clicking backdrop
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('show');
+      });
+    });
+
+    // Jalankan Aplikasi
+    initApp();
+  </script>
+</body>
+</html>
